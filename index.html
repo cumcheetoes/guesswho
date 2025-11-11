@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>"Guess Who" Created by Afnan — Local & Online</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative background -->
+  <div class="decor decor-a"></div>
+  <div class="decor decor-b"></div>
+  <div class="decor decor-c"></div>
+
+  <!-- Global header on EVERY screen -->
+  <header class="site-header">
+    <div class="container">
+      <h1 class="logo">“Guess Who” <span class="byline">Created by Afnan</span></h1>
+      <nav class="site-nav">
+        <button id="navLocal" class="nav-btn" type="button">Pass & Play</button>
+        <button id="navOnline" class="nav-btn" type="button">Online</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HOME / MODE SELECT -->
+    <section class="card" id="screen-mode">
+      <div class="subtitle">Choose a mode: <b>Pass & Play (local)</b> or <b>Online with friends</b>.</div>
+
+      <div class="tabbar">
+        <button id="tabLocal" class="tab active" type="button">Pass & Play</button>
+        <button id="tabOnline" class="tab" type="button">Online</button>
+      </div>
+
+      <!-- PASS & PLAY -->
+      <div id="panelLocal">
+        <div class="two">
+          <div>
+            <label>Category</label>
+            <select id="categoryLocal">
+              <option value="movies">Movies & TV Shows</option>
+              <option value="celebrities">Celebrities</option>
+              <option value="brands">Brands</option>
+            </select>
+            <div class="tip">Tip: play multiple rounds—one random imposter each time.</div>
+          </div>
+          <div>
+            <label>Add Player</label>
+            <div class="row">
+              <input id="playerLocalInput" placeholder="Type a name and press Add" />
+              <button class="btn secondary" id="addLocalBtn" type="button">Add</button>
+            </div>
+            <div id="playersLocalList" class="row wrap pill-list" aria-live="polite"></div>
+            <div class="muted small" id="playerLocalHint">0 players added</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn danger" id="clearLocalBtn" type="button">Clear Players</button>
+          <button class="btn primary" id="startLocalBtn" type="button">Start Pass & Play</button>
+        </div>
+      </div>
+
+      <!-- ONLINE -->
+      <div id="panelOnline" class="hidden">
+        <div class="subtitle">Create a room and share the 5-letter code (or link). Friends join from other devices.</div>
+        <div class="two">
+          <div>
+            <label>Your Display Name</label>
+            <input id="onlineName" placeholder="e.g., Alex" />
+            <div class="spacer"></div>
+            <div class="grid">
+              <button class="btn primary" id="createRoomBtn" type="button">Create Room (Host)</button>
+              <div class="row">
+                <input id="joinCode" placeholder="Enter room code" />
+                <button class="btn secondary" id="joinRoomBtn" type="button">Join Room</button>
+              </div>
+              <div class="muted small">Room codes are 5 letters (e.g., <span class="code">QJXKP</span>).</div>
+              <div class="muted small" id="fbStatus">Firebase: initializing…</div>
+            </div>
+          </div>
+
+          <!-- Hidden advanced config preserved for you -->
+          <div class="card inset" id="firebaseAdvanced" style="display:none">
+            <b>Advanced Firebase Config (optional override)</b>
+            <p class="small">Not required—config is hardcoded for guests. Keep for debugging.</p>
+            <textarea id="firebaseConfigInput" class="code" rows="6"></textarea>
+            <button class="btn" id="initFirebaseBtn" type="button">Initialize Firebase</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASS & PLAY REVEAL -->
+    <section class="card hidden" id="screen-reveal-local">
+      <div class="center">
+        <div class="badge"><span id="badgeTextLocal">Round</span></div>
+        <div class="spacer"></div>
+        <div class="muted">Player</div>
+        <div class="bigword" id="playerLocalDisplay">—</div>
+        <div id="coverLocal" class="grid">
+          <button class="btn primary block" id="revealLocalBtn" type="button">Tap to Reveal Your Word</button>
+        </div>
+        <div id="wordLocalView" class="grid hidden">
+          <div class="muted small">Your assignment:</div>
+          <div class="bigword" id="wordLocalText">—</div>
+          <button class="btn secondary block" id="hideLocalBtn" type="button">Hide & Pass</button>
+        </div>
+        <div id="endLocal" class="grid hidden">
+          <div class="bigword">All words revealed 🎉</div>
+          <div class="muted">Discuss & vote on the imposter!</div>
+          <button class="btn primary block" id="nextLocalRoundBtn" type="button">New Round (same players)</button>
+          <button class="btn block" id="backToModeBtn1" type="button">Back to Mode Select</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONLINE GAME -->
+    <section class="card hidden" id="screen-online">
+      <div class="grid">
+        <div class="row wrap topbar">
+          <div>
+            <div class="badge">Room: <b id="roomCodeLabel">—</b></div>
+            <div class="small muted">You are: <span id="selfNameLabel">—</span> <span id="hostBadge" class="badge hidden">Host</span></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="leaveRoomBtn" type="button">Leave</button>
+            <button class="btn" id="backToModeBtn2" type="button">Back</button>
+          </div>
+        </div>
+
+        <div id="onlineLobby">
+          <div class="two">
+            <div>
+              <label>Players in Lobby</label>
+              <div id="onlinePlayers" class="row wrap pill-list"></div>
+              <div class="muted small" id="onlineCount">0 players</div>
+
+              <!-- Share link row -->
+              <div class="share-row">
+                <input id="shareLink" class="share-input" readonly value="" />
+                <button class="btn" id="copyLinkBtn" type="button">Copy</button>
+                <button class="btn" id="nativeShareBtn" type="button">Share</button>
+              </div>
+              <div class="muted tiny" id="shareHint">
+                Share this link so friends can join directly. If you’re on <b>localhost/127.0.0.1</b>, others won’t reach it—use your LAN/IP or deploy.
+              </div>
+            </div>
+            <div>
+              <label>Game Settings (host)</label>
+              <select id="categoryOnline">
+                <option value="movies">Movies & TV Shows</option>
+                <option value="celebrities">Celebrities</option>
+                <option value="brands">Brands</option>
+              </select>
+              <button class="btn primary block" id="startOnlineBtn" type="button">Start Online Game</button>
+              <div class="muted small">Host can start with 3–10 players. Turn order follows the list.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="onlineRound" class="hidden">
+          <div class="center">
+            <div class="badge"><span id="badgeTextOnline">Round</span></div>
+            <div class="spacer"></div>
+            <div class="muted">Current turn</div>
+            <div class="bigword" id="currentTurnName">—</div>
+            <div id="onlineRevealCover" class="grid">
+              <button class="btn primary block" id="revealOnlineBtn" type="button">Reveal My Word</button>
+            </div>
+            <div id="onlineWordView" class="grid hidden">
+              <div class="muted small">Your assignment:</div>
+              <div class="bigword" id="onlineWordText">—</div>
+              <button class="btn secondary block" id="passTurnBtn" type="button">Hide & Pass</button>
+            </div>
+            <div id="onlineEnd" class="grid hidden">
+              <div class="bigword">All words revealed 🎉</div>
+              <div class="muted">Discuss & vote on the imposter!</div>
+              <div class="row">
+                <button class="btn primary" id="onlineNewRoundBtn" type="button">New Round</button>
+                <button class="btn" id="endSessionBtn" type="button">Back to Lobby</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label>Turn Order</label>
+            <div id="turnOrderList" class="row wrap pill-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Built for mobile & desktop — no installs required.</footer>
+  </main>
+
+  <!-- Confetti + Toast -->
+  <div id="confetti"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
